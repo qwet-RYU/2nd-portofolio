@@ -320,17 +320,15 @@ body {
   background-size: 200% 100%;
   background-clip: text;
   -webkit-background-clip: text;
-  animation:
-    muncul 0.8s ease both,
-    outline-jalan 6s linear infinite;
+  animation: outline-jalan 6s linear infinite;
 }
 
 .hero-nama span:nth-child(2) {
-  animation-delay: 0.15s, 0s;
+  --delay: 0.15s;
 }
 
 .hero-nama span:nth-child(3) {
-  animation-delay: 0.3s, 0s;
+  --delay: 0.3s;
 }
 
 @keyframes outline-jalan {
@@ -1058,16 +1056,30 @@ hr.robek-footer {
 }
 
 .footer-judul span::before {
-  -webkit-text-stroke: 0.11em transparent;
-  background-image: repeating-linear-gradient(-45deg, var(--putih) 0 6px, transparent 8px 16px);
-  background-size: 22.63px 22.63px;
-  animation: garis-jalan 1s linear infinite;
+  background: none;
+  -webkit-text-stroke: 0.06em #fff;
+  animation: none;
+}
+
+.footer-judul span {
+  filter: none;
+  text-shadow:
+    3px 3px 0 #ff2e4d,
+    6px 6px 0 #3d7bff;
+}
+
+/* glitch effect */
+@keyframes footer-glitch {
+  0%, 92%, 100% { transform: none; }
+  93% { transform: translate(-3px, 1px); }
+  95% { transform: translate(3px, -1px); }
+  97% { transform: translate(-1px, 0); }
 }
 
 .footer-judul span::after {
   background-image: linear-gradient(90deg, var(--merah), var(--biru), var(--merah));
   background-size: 200% 100%;
-  animation: outline-jalan 3s linear infinite;
+  animation: footer-glitch 3s steps(1) infinite, outline-jalan 6s linear infinite;
 }
 
 @keyframes garis-jalan {
@@ -1183,4 +1195,39 @@ hr.robek-footer {
 hr.sinyal:has(+ .galeri[hidden]) { display: none; }
 @media (max-width: 600px) {
   .galeri-grid { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+}
+
+/* SCROLL REVEAL */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px) scale(0.9);
+  transition:
+    opacity 0.6s ease var(--delay, 0s),
+    transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0s),
+    filter 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.reveal.tampil {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .pilih-bahasa {
+    top: 3rem;
+  }
+
+  .deskripsi .kotak {
+    padding-top: 6.5rem;
+  }
 }
