@@ -124,6 +124,25 @@ tombolBahasa.forEach((tombol) => {
 
 gantiBahasa('id');
 
+function kunciTinggiDeskripsi() {
+  const bahasaAktif = document.querySelector('.btn-bahasa.aktif').dataset.bahasa;
+  elDeskripsi.style.minHeight = '';
+  let tertinggi = 0;
+
+  Object.keys(teksDeskripsi).forEach((kode) => {
+    elDeskripsi.textContent = teksDeskripsi[kode];
+    elDeskripsi.dir = kode === 'ar' ? 'rtl' : 'ltr';
+    tertinggi = Math.max(tertinggi, elDeskripsi.offsetHeight);
+  });
+
+  elDeskripsi.textContent = teksDeskripsi[bahasaAktif];
+  elDeskripsi.dir = bahasaAktif === 'ar' ? 'rtl' : 'ltr';
+  elDeskripsi.style.minHeight = `${tertinggi}px`;
+}
+
+document.fonts.ready.then(kunciTinggiDeskripsi);
+window.addEventListener('resize', kunciTinggiDeskripsi);
+
 // CARD CAROUSEL
 const kartuBidang = document.querySelectorAll('.kartu');
 const panahKiri = document.querySelector('.panah-kiri');
@@ -254,6 +273,9 @@ function buatKartu(item) {
   badge.className = "galeri-badge";
   badge.textContent = item.tipe === "zoom" ? "Zoom" : item.badge;
 
+  if (item.tipe === "link") kartu.dataset.sfx = "klik";
+  if (item.tipe === "zoom") kartu.dataset.sfx = "zoom";
+
   kartu.append(img, judul, badge);
   if (item.tipe === "zoom") kartu.addEventListener("click", () => bukaLightbox(img));
   return kartu;
@@ -273,7 +295,12 @@ function tampilkanGaleri(nama) {
     kosong.textContent = "Belum ada isi.";
     galeriGrid.append(kosong);
   } else {
-    data.items.forEach(item => galeriGrid.append(buatKartu(item)));
+    data.items.forEach((item, i) => {
+      const kartu = buatKartu(item);
+      kartu.style.setProperty('--delay', `${i * 0.06}s`);
+      galeriGrid.append(kartu);
+      pasangReveal(kartu);
+    });
   }
 
   galeri.hidden = false;
@@ -306,6 +333,7 @@ function buatLatarUlar(section) {
   let jejak = [];
   let terlihat = false;
   let waktuLangkah = 0;
+  let lebarLama = 0;
   const diam = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function ularBaru(warna, urutan) {
@@ -328,8 +356,14 @@ function buatLatarUlar(section) {
     ctx.setTransform(rasio, 0, 0, rasio, 0, 0);
     kolom = Math.ceil(lebar / UKURAN_KOTAK);
     baris = Math.ceil(tinggi / UKURAN_KOTAK);
-    ularList = WARNA_ULAR.map(ularBaru);
-    jejak = [];
+    if (lebar !== lebarLama) {
+      ularList = WARNA_ULAR.map(ularBaru);
+      jejak = [];
+      lebarLama = lebar;
+    } else {
+      ularList.forEach((ular) => ular.badan.forEach((bagian) => { bagian.y %= baris; }));
+      jejak = jejak.filter((j) => j.y < baris);
+    }
     gambar(performance.now());
   }
 
@@ -408,3 +442,68 @@ function buatLatarUlar(section) {
 }
 
 document.querySelectorAll(".deskripsi, .bidang, .galeri").forEach(buatLatarUlar);
+
+// SCROLL REVEAL
+const targetReveal = [
+  '.carousel',
+  '.hero-nama span',
+  '.bidang-judul',
+  '.panggung',
+  '.btn-confirm',
+  '.footer-judul',
+  '.sosmed li'
+];
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    entry.target.classList.toggle('tampil', entry.isIntersecting);
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
+
+function pasangReveal(el) {
+  el.classList.add('reveal');
+  revealObserver.observe(el);
+}
+
+document.querySelectorAll(targetReveal.join(',')).forEach(pasangReveal);
+
+document.querySelectorAll('.sosmed li').forEach((li, i) => {
+  li.style.setProperty('--delay', `${i * 0.06}s`);
+});
+
+// SFX
+const sfxFiles = {
+  klik: 'sfx/link.wav',
+  zoom: 'sfx/open.wav',
+  geser: 'sfx/shuffle.mp3',
+  confirm: 'sfx/confirm.wav',
+  tutup: 'sfx/close.wav',
+};
+
+const sfx = {};
+Object.entries(sfxFiles).forEach(([nama, path]) => {
+  const audio = new Audio(path);
+  audio.preload = 'auto';
+  audio.volume = 0.4;
+  sfx[nama] = audio;
+});
+
+let sfxNyala = localStorage.getItem('sfx') !== 'off';
+
+function playSfx(nama) {
+  const audio = sfx[nama];
+  if (!sfxNyala || !audio) return;
+  const suara = audio.cloneNode();
+  suara.volume = audio.volume;
+  suara.play().catch(() => {});
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-sfx]');
+  if (el) playSfx(el.dataset.sfx);
+});
+
+document.addEventListener('mouseover', (e) => {
+  const el = e.target.closest('[data-sfx-hover]');
+  if (el && !el.contains(e.relatedTarget)) playSfx(el.dataset.sfxHover);
+});
