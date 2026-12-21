@@ -700,7 +700,7 @@ section[id] { scroll-margin-top: 80px; }
   min-height: 9rem;
   font-size: 1.1rem;
   line-height: 1.8;
-  text-align:left;
+  text-align:start;
   white-space: pre-line;
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
